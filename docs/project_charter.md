@@ -1,5 +1,10 @@
 # Project Charter: Sprints Multi-Agent AI Career & Assessment Orchestrator
 
+> **Read this first.** This charter is a graduation-project deliverable for the Sprints Advanced
+> Agentic AI Bootcamp, written in-role as the brief asked. The sponsor named below is part of that
+> scenario, not a real engagement, and the learner and hiring-partner records are synthetic data
+> generated for it. The engineering, the measurements and the test suite in this repository are real.
+
 | Field | Details |
 |---|---|
 | **Project Title** | Sprints Multi-Agent AI Career & Assessment Orchestrator |
