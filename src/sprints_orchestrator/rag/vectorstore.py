@@ -68,6 +68,43 @@ class SprintsFastEmbeddingFunction:
     def __call__(self, input: list[str]) -> list[list[float]]:
         return [self._embed_one(doc) for doc in input]
 
+    # --- ChromaDB EmbeddingFunction contract (required since chromadb 0.6/1.x) ---
+    # This embedder is standalone (so the offline fallback below works without
+    # chromadb installed), so it must declare the protocol members explicitly:
+    # chromadb >= 1.0 calls name()/get_config() when reconciling a persisted
+    # collection, and embed_query()/embed_documents() on every query and add.
+
+    def embed_query(self, input: list[str]) -> list[list[float]]:
+        """Queries and documents share one symmetric hashing space."""
+        return self.__call__(input)
+
+    def embed_documents(self, input: list[str]) -> list[list[float]]:
+        return self.__call__(input)
+
+    @staticmethod
+    def name() -> str:
+        """Stable identifier persisted in the ChromaDB collection configuration."""
+        return "sprints_fast_hashing"
+
+    def get_config(self) -> dict[str, Any]:
+        """Serializable config used by ChromaDB to rebuild this embedder."""
+        return {"dim": self.dim}
+
+    @staticmethod
+    def build_from_config(config: dict[str, Any]) -> "SprintsFastEmbeddingFunction":
+        """Rebuild the embedder from a persisted config."""
+        return SprintsFastEmbeddingFunction(dim=int(config.get("dim", 384)))
+
+    def default_space(self) -> str:
+        """Collections are created with cosine distance (see Sprint 1, Module 1)."""
+        return "cosine"
+
+    def supported_spaces(self) -> list[str]:
+        return ["cosine", "l2", "ip"]
+
+    def is_legacy(self) -> bool:
+        return False
+
 
 class _LocalChromaCollection:
     """Persistent cosine-similarity collection mirroring ChromaDB's exact API."""
