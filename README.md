@@ -7,10 +7,18 @@
 ![Tests](https://img.shields.io/badge/Pytest-9%2F9_Passing-10B981)
 ![License](https://img.shields.io/badge/License-MIT-2563EB)
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Try_Now_Online-06B6D4?style=for-the-badge&logo=netlify&logoColor=white)](https://mohamed300atef-tech.github.io/talentflow-agentic-orchestrator/)
+[![Browser Demo](https://img.shields.io/badge/Browser_Demo-Try_It_Online-06B6D4?style=for-the-badge&logo=githubpages&logoColor=white)](https://mohamed300atef-tech.github.io/talentflow-agentic-orchestrator/)
 
-**Live Demo:** https://mohamed300atef-tech.github.io/talentflow-agentic-orchestrator/  
+**Browser demo:** https://mohamed300atef-tech.github.io/talentflow-agentic-orchestrator/  
 **Author:** Mohamed Atef El-Sayed — AI Systems Engineer  
+
+> **What the browser demo does and does not do.** The GitHub Pages page is static — there is no server and no API key behind it, so nothing typed into it leaves the browser.
+> The **Assessor** path is genuinely live: the page loads CPython via [Pyodide](https://pyodide.org) and runs the real `ast` gatekeeper and restricted-builtins sandbox ported from
+> [`python_repl.py`](src/sprints_orchestrator/tools/python_repl.py), so scores come from actually executing the submitted code against the submitted asserts
+> (the only deviation: provably unbounded `while True` loops are rejected statically, because a single-threaded WASM runtime cannot be interrupted by the CLI's 3-second subprocess timeout).
+> The **Supervisor** router, **Advisor** retrieval and **Career Matcher** SQL rules are deterministic ports of the same logic running against a snapshot of `data/sprints_learner_db.sqlite`
+> (25 learners, 15 openings) and the `data/curriculum/` files — ChromaDB embeddings and Groq LLM calls are stubbed out there.
+> For the full graph with real embeddings, live LLM routing and `MemorySaver` checkpointing, run it locally: `python -m sprints_orchestrator.cli`.
 
 ---
 
