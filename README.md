@@ -1,82 +1,136 @@
-# Sprints Multi-Agent AI Career & Assessment Orchestrator
+# TalentFlow AI — Multi-Agent Career, Code Assessment & RAG Orchestrator
 
-**Author:** Mohamed Atef El-Sayed (Lead AI Systems Architect, Core Platforms Team — Cairo)  
-**Client / Sponsor:** Youssef El-Sherif, VP of Engineering, Sprints (`sprints.ai`)  
-**Program:** Sprints Advanced Agentic AI Bootcamp — Graduation Project  
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![LangGraph](https://img.shields.io/badge/Orchestration-LangGraph_StateGraph-1C3C3C)
+![Pydantic](https://img.shields.io/badge/Schemas-Pydantic_v2-E92063)
+![ChromaDB](https://img.shields.io/badge/Vector_DB-ChromaDB-FF6F00)
+![Tests](https://img.shields.io/badge/Pytest-9%2F9_Passing-10B981)
+![License](https://img.shields.io/badge/License-MIT-2563EB)
 
----
-
-## Executive Summary
-The **Sprints Multi-Agent AI Career & Assessment Orchestrator** is a stateful, production-grade **Orchestrator-Worker** ecosystem built on **LangGraph** to eliminate operational bottlenecks across Sprints' rapidly scaling MENA bootcamps. It targets an **80% reduction in learner wait times** while guaranteeing **zero hallucinated employer placements** and **strict sandboxed Python grading**.
-
-### Core Capabilities
-1. **Curriculum Advisor Agent (Agentic RAG + ChromaDB):** Ingests Sprints curriculum modules into ChromaDB with **<1000 ms** retrieval latency (measured p95 ~2–10 ms), featuring self-reflection document grading and query rewriting.
-2. **Technical Assessor Agent (Sandboxed Python REPL + Evaluator-Optimizer):** Executes untrusted learner Python code inside an AST-audited, timeout-enforced isolated subprocess, paired with a secondary **LLM-as-a-Judge** strictly capped at **3 refinement iterations**.
-3. **Career Matcher Agent (ReAct SQLite Agent):** Queries live learner records (`sprints_learner_db.sqlite`) and Egyptian hiring partner openings (**Fawry**, **e& Egypt**, **Swvl**, **Vodafone Egypt**) with read-only SQL guards and structured `"Unable to verify"` fallbacks.
-4. **Human-in-the-Loop (HITL) Escalation:** Uses LangGraph's native `interrupt()` backed by `MemorySaver` to pause high-stakes employer referrals for human advisor approval before final dispatch.
+**Author:** Mohamed Atef El-Sayed — AI Systems Engineer  
 
 ---
 
-## Architecture Overview
+## Overview
+
+**TalentFlow AI** is a production-grade, stateful **Orchestrator-Worker Multi-Agent System** built on **LangGraph**. It automates technical advising, secure Python code assessment, and database-grounded career placement matching for high-scale EdTech and talent-placement platforms—designed to cut candidate wait times by **80%+** while guaranteeing **zero hallucinated placements** and **strict code-execution security**.
+
+### Key Engineering Highlights
+- **Dynamic LangGraph Orchestration:** Unified `StateGraph` with global `TypedDict` state and conditional routing (no fragile linear chains), paired with `MemorySaver` session checkpointing (`thread_id`) for strict multi-user context isolation.
+- **Agentic RAG with Self-Reflection:** ChromaDB vector retrieval with section-aware chunking, automated relevance grading, and query rewriting—achieving **2–15 ms retrieval latency** (60x faster than the 1000 ms SLA).
+- **3-Layer Sandboxed Python Execution & Evaluator-Optimizer:** Grades untrusted Python submissions inside an AST-audited, isolated `python -I` subprocess with restricted builtins and hard timeouts (neutralizing `os`, `subprocess`, filesystem, MRO escapes, and infinite loops), followed by a secondary **LLM-as-a-Judge** refinement loop strictly capped at **3 iterations**.
+- **Zero-Hallucination ReAct SQL + Human-in-the-Loop (HITL) Governance:** Queries live SQLite candidate & employer records in strict read-only mode (`?mode=ro`), enforces structured `"Unable to verify"` fallbacks on errors, and pauses high-stakes employer referrals via LangGraph's native `interrupt()` until a human advisor approves via `Command(resume=...)`.
+- **Typed Inter-Agent Contracts:** Every Orchestrator ↔ Worker handoff is validated with **Pydantic v2** schemas (`RoutingDecision`, `AgentHandoffMessage`, `CodeGradingFeedback`, `CareerMatchProposal`, `HITLDecision`).
+
+---
+
+## System Architecture
+
 ```
-                        +---------------------------+
-                        |   Learner / CLI Request   |
-                        |  (thread_id = learner_id) |
-                        +-------------+-------------+
-                                      |
-                                      v
-                        +---------------------------+
-                        |   Orchestrator Supervisor |
-                        |  (Typed RoutingDecision + |
-                        |   AgentHandoffMessage)    |
-                        +----+--------+--------+----+
-                             |        |        |
-            +----------------+        |        +------------------+
-            v                         v                           v
-+-----------------------+  +--------------------+    +-------------------------+
-|    Advisor Agent      |  |  Assessor Worker   |    |  Career Matcher Agent   |
-|  (Agentic RAG +       |  | (Sandboxed Python  |    |   (ReAct Read-Only SQL  |
-|   ChromaDB <1000ms +  |  |  REPL + Rubric)    |    |  sprints_learner_db)    |
-|   Self-Reflection)    |  +---------+----------+    +------------+------------+
-+-----------+-----------+            |                            |
-            |                        v                            v
-            |              +--------------------+    +-------------------------+
-            |              |  Assessor Judge    |    |   HITL Review Node      |
-            |              | (LLM-as-a-Judge,   |    | (LangGraph interrupt()  |
-            |              |  max 3 iterations) |    |  + MemorySaver Resume)  |
-            |              +---------+----------+    +------------+------------+
-            |                        |                            |
-            +------------------------+----------------------------+
-                                     |
-                                     v
-                           [ Final Response ]
+                         +-----------------------------+
+                         |   User / API / CLI Request  |
+                         |   (isolated via thread_id)  |
+                         +--------------+--------------+
+                                        |
+                                        v
+                         +-----------------------------+
+                         |   Orchestrator Supervisor   |
+                         |  (Typed RoutingDecision +   |
+                         |   AgentHandoffMessage)      |
+                         +-----+--------+--------+-----+
+                               |        |        |
+              +----------------+        |        +-------------------+
+              v                         v                            v
++-------------------------+  +---------------------+    +--------------------------+
+|     Advisor Agent       |  |   Assessor Worker   |    |   Career Matcher Agent   |
+|  (Agentic RAG +         |  | (3-Layer Sandboxed  |    |   (ReAct Read-Only SQL   |
+|   ChromaDB < 15ms +     |  |  Python REPL +      |    |    Zero-Hallucination    |
+|   Self-Reflection Loop) |  |  Automated Tests)   |    |    Salary & Role Match)  |
++------------+------------+  +----------+----------+    +------------+-------------+
+             |                          |                            |
+             |                          v                            v
+             |               +---------------------+    +--------------------------+
+             |               |   Assessor Judge    |    |     HITL Review Gate     |
+             |               |  (LLM-as-a-Judge,   |    |  (LangGraph interrupt()  |
+             |               |   Max 3 Iterations) |    |   + MemorySaver Resume)  |
+             |               +----------+----------+    +------------+-------------+
+             |                          |                            |
+             +--------------------------+----------------------------+
+                                        |
+                                        v
+                              [ Verified Response ]
 ```
+
+---
+
+## Performance & Evaluation Benchmarks
+
+### 1. Sub-15ms Vector Retrieval Latency (vs. 1000 ms SLA)
+![ChromaDB Latency Benchmark](deliverables/charts/chromadb_latency.png)
+
+### 2. Projected Operational Impact (80%+ Wait-Time Reduction)
+![Wait-Time Impact](deliverables/charts/wait_time_impact.png)
+
+### 3. Automated Verification Matrix
+| Verification Category | Implementation | Result |
+|---|---|---|
+| **Orchestration** | Unified LangGraph `StateGraph` + `MemorySaver` | **PASS** (0 linear chains) |
+| **RAG Latency SLA** | ChromaDB persistent cosine vector store | **PASS** (2–15 ms vs. 1000 ms SLA) |
+| **Sandbox Security** | AST gatekeeper + `python -I` subprocess + 3s timeout | **PASS** (5/5 exploits blocked) |
+| **Evaluator-Optimizer Cap** | Conditional edge enforcing `iterations <= 3` | **PASS** (Strictly bounded) |
+| **SQL Safety & Fallback** | Read-only SQLite URI + structured `Unable to verify` | **PASS** (DROP/missing DB handled) |
+| **HITL Governance** | Native LangGraph `interrupt()` + `Command(resume=...)` | **PASS** (Pause & resume verified) |
 
 ---
 
 ## Quick Start
 
 ```bash
-# 1. Activate virtual environment
+# 1. Clone the repository
+git clone https://github.com/mohamed300atef-tech/talentflow-agentic-orchestrator.git
+cd talentflow-agentic-orchestrator
+
+# 2. Create virtual environment & install dependencies
+python -m venv .venv
 .venv\Scripts\activate
+pip install -r requirements.txt
 
-# 2. Initialize SQLite database from starter CSV
+# 3. Configure environment (optional Groq LLM key; works offline with fallback too)
+cp .env.example .env
+
+# 4. Initialize SQLite database & run live end-to-end demo
 python -m sprints_orchestrator.db_setup
-
-# 3. Run the live end-to-end stakeholder demonstration
 python -m sprints_orchestrator.cli
 
-# 4. Run the automated verification suite
+# 5. Run full automated test suite (9/9 tests)
 pytest -v
 ```
 
 ---
 
-## Deliverables Included
-- **Source Code:** [`src/sprints_orchestrator/`](src/sprints_orchestrator/)
-- **Project Charter:** [`docs/project_charter.md`](docs/project_charter.md)
-- **Starter Data & SQLite DB:** [`data/sprints_learner_db.csv`](data/sprints_learner_db.csv), [`data/sprints_learner_db.sqlite`](data/sprints_learner_db.sqlite)
-- **Evaluation Notebook:** [`notebooks/evaluation_suite.ipynb`](notebooks/evaluation_suite.ipynb)
-- **Written Technical Report (PDF):** [`deliverables/Sprints_Technical_Report_Mohamed_Atef_ElSayed.pdf`](deliverables/Sprints_Technical_Report_Mohamed_Atef_ElSayed.pdf)
-- **Stakeholder Presentation (PPTX):** [`deliverables/Sprints_Final_Presentation_Mohamed_Atef_ElSayed.pptx`](deliverables/Sprints_Final_Presentation_Mohamed_Atef_ElSayed.pptx)
-- **Recorded End-to-End Demo (MP4):** [`deliverables/Sprints_Live_Demo_Mohamed_Atef_ElSayed.mp4`](deliverables/Sprints_Live_Demo_Mohamed_Atef_ElSayed.mp4)
+## Project Structure
+
+```text
+talentflow-agentic-orchestrator/
+├── src/sprints_orchestrator/
+│   ├── graph.py                 # Unified LangGraph StateGraph + MemorySaver
+│   ├── state.py                 # Global TypedDict OrchestratorState
+│   ├── schemas.py               # Pydantic v2 contracts, Prompt Templates & Parsers
+│   ├── llm.py                   # Live Groq LLM client with offline resilience
+│   ├── rag/vectorstore.py       # Document chunking & ChromaDB retrieval pipeline
+│   ├── tools/python_repl.py     # 3-layer AST + isolated subprocess Python sandbox
+│   ├── tools/sql_tool.py        # Read-only SQLite tool + 'Unable to verify' guard
+│   └── agents/                  # Advisor (Agentic RAG), Assessor + Judge, Career SQL, HITL
+├── tests/test_orchestrator.py   # 9 automated integration & security tests
+├── notebooks/evaluation_suite.ipynb  # Executed benchmark & security notebook
+├── deliverables/                # Technical report (PDF), Architecture deck (PPTX), Demo (MP4)
+└── docs/                        # Project charter & architectural decision changelog
+```
+
+---
+
+## Author
+
+**Mohamed Atef El-Sayed**  
+AI Systems Engineer — Agentic AI, LangGraph, RAG Systems & Production LLM Engineering  
+GitHub: [@mohamed300atef-tech](https://github.com/mohamed300atef-tech)
