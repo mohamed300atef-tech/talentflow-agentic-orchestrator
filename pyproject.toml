@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sprints-ai-orchestrator"
+version = "1.0.0"
+description = "Sprints Multi-Agent AI Career & Assessment Orchestrator"
+authors = [{ name = "Mohamed Atef El-Sayed" }]
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "langgraph>=0.2.60",
+    "langchain>=0.3.14",
+    "langchain-core>=0.3.28",
+    "langchain-community>=0.3.14",
+    "chromadb>=0.5.23",
+    "pydantic>=2.9.0",
+    "pandas>=2.2.0",
+    "httpx>=0.27.0",
+    "python-dotenv>=1.0.1",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
