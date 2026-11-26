@@ -7,6 +7,9 @@
 ![Tests](https://img.shields.io/badge/Pytest-9%2F9_Passing-10B981)
 ![License](https://img.shields.io/badge/License-MIT-2563EB)
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Try_Now_Online-06B6D4?style=for-the-badge&logo=netlify&logoColor=white)](https://talentflow-agentic-orchestrator.netlify.app)
+
+**Live Demo:** https://talentflow-agentic-orchestrator.netlify.app  
 **Author:** Mohamed Atef El-Sayed — AI Systems Engineer  
 
 ---
