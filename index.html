@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TalentFlow AI — Live Multi-Agent Orchestrator Demo</title>
+  <title>TalentFlow AI — Multi-Agent Orchestrator (Browser Demo)</title>
   <style>
     :root {
       --bg: #0b1120; --panel: #111827; --panel-2: #1e293b; --border: #334155;
@@ -25,10 +25,18 @@
       padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; text-decoration: none;
     }
     .badge:hover { background: rgba(6, 182, 212, 0.28); }
-    .container { max-width: 1360px; margin: 22px auto; padding: 0 22px 40px; display: grid; grid-template-columns: 420px 1fr; gap: 20px; }
+    .notice {
+      max-width: 1360px; margin: 18px auto 0; padding: 13px 16px; display: flex; gap: 12px; align-items: flex-start;
+      background: rgba(37, 99, 235, 0.1); border: 1px solid #1d4ed8; border-left: 4px solid var(--blue);
+      border-radius: 10px; font-size: 13px; color: #dbeafe;
+    }
+    .notice strong { color: #93c5fd; }
+    .notice code { background: #0f172a; padding: 1px 5px; border-radius: 4px; font-size: 12px; color: #a5f3fc; }
+    @media (max-width: 1400px) { .notice { margin: 18px 22px 0; } }
+    .container { max-width: 1360px; margin: 18px auto; padding: 0 22px 40px; display: grid; grid-template-columns: 420px 1fr; gap: 20px; }
     @media (max-width: 960px) { .container { grid-template-columns: 1fr; } }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
-    .card h2 { margin: 0 0 12px; font-size: 14.5px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--cyan); display: flex; justify-content: space-between; }
+    .card h2 { margin: 0 0 12px; font-size: 14.5px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--cyan); display: flex; justify-content: space-between; gap: 10px; }
     label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 12px 0 5px; }
     select, textarea, input[type="text"] {
       width: 100%; background: #0f172a; color: var(--text); border: 1px solid var(--border);
@@ -47,10 +55,12 @@
       border: none; color: white; padding: 12px; border-radius: 10px; font-size: 14.5px; font-weight: 700; cursor: pointer;
     }
     .run-btn:disabled { opacity: 0.55; cursor: wait; }
+    .runtime-line { margin-top: 9px; font-size: 11.5px; color: var(--muted); text-align: center; min-height: 16px; }
     .pipeline { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; padding: 12px; background: #0f172a; border-radius: 10px; border: 1px solid var(--border); }
     .node-pill { padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; background: var(--panel-2); color: var(--muted); border: 1px solid var(--border); }
     .node-pill.done { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border-color: var(--green); }
     .node-pill.paused { background: rgba(245, 158, 11, 0.22); color: #fcd34d; border-color: var(--amber); }
+    .node-pill.blocked { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: var(--red); }
     .metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
     .metric-box { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; text-align: center; }
     .metric-val { font-size: 18px; font-weight: 800; color: var(--cyan); }
@@ -62,6 +72,7 @@
     .btn-approve { background: var(--green); color: #022c22; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
     .btn-modify { background: var(--amber); color: #451a03; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
     .btn-reject { background: var(--red); color: white; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .btn-modify:disabled { opacity: 0.45; cursor: not-allowed; }
     details { margin-top: 14px; background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
     summary { cursor: pointer; font-size: 13px; font-weight: 600; color: #93c5fd; }
     pre { margin: 10px 0 0; font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; color: #cbd5e1; overflow-x: auto; max-height: 260px; }
@@ -71,26 +82,39 @@
   <header>
     <div class="brand">
       <h1>TalentFlow AI — Multi-Agent Career &amp; Assessment Orchestrator</h1>
-      <p>LangGraph StateGraph &bull; Agentic RAG &bull; 3-Layer Python Sandbox &bull; ReAct SQL &bull; HITL Governance &bull; Powered by Groq</p>
+      <p>LangGraph StateGraph &bull; Agentic RAG &bull; 3-Layer Python Sandbox &bull; ReAct SQL &bull; HITL Governance</p>
     </div>
     <div class="header-links">
-      <a class="badge" href="https://github.com/mohamed300atef-tech/talentflow-agentic-orchestrator" target="_blank">GitHub Repo ↗</a>
+      <a class="badge" href="https://github.com/mohamed300atef-tech/talentflow-agentic-orchestrator" target="_blank" rel="noopener">GitHub Repo ↗</a>
       <span class="badge">Author: Mohamed Atef El-Sayed</span>
     </div>
   </header>
+
+  <div class="notice">
+    <span style="font-size:17px;line-height:1.2">ℹ️</span>
+    <div>
+      <strong>How this page works.</strong> This is a static, in-browser walkthrough of the orchestrator — there is no server and no LLM API key behind it, so nothing you type here is sent anywhere.
+      The <strong>Assessor</strong> is genuinely live: it loads CPython (Pyodide) in your browser and runs the real <code>ast</code> gatekeeper and restricted-builtins sandbox ported from
+      <code>src/sprints_orchestrator/tools/python_repl.py</code>, so scores come from executing your code against your asserts.
+      The <strong>Advisor</strong> retrieval, the <strong>Supervisor</strong> router and the <strong>Career Matcher</strong> SQL rules run locally against a snapshot of
+      <code>data/sprints_learner_db.sqlite</code> (25 learners, 15 openings) and the curriculum files — deterministic ports of the same rules, with the ChromaDB and Groq LLM calls stubbed out.
+      Run the full graph with real embeddings and live LLM routing from the repo: <code>python -m sprints_orchestrator.cli</code>.
+    </div>
+  </div>
 
   <main class="container">
     <section class="card">
       <h2>Interactive Demo Scenarios</h2>
       <div class="presets">
-        <button class="preset-btn" onclick="applyPreset('rag')">📚 Curriculum Query<br><small style="color:#94a3b8">Agentic RAG + Groq</small></button>
-        <button class="preset-btn" onclick="applyPreset('code')">🐍 Grade Python Code<br><small style="color:#94a3b8">Evaluator-Optimizer</small></button>
-        <button class="preset-btn" onclick="applyPreset('security')">🛡️ Malicious Code<br><small style="color:#94a3b8">AST Sandbox Block</small></button>
-        <button class="preset-btn" onclick="applyPreset('career')">💼 Career Placement<br><small style="color:#94a3b8">SQL + HITL Interrupt</small></button>
-        <button class="preset-btn full" onclick="applyPreset('fallback')">⚠️ Test Graceful Fallback (SPR-9999 -> Unable to Verify)</button>
+        <button class="preset-btn" onclick="applyPreset('rag')">📚 Curriculum Query<br><small style="color:#94a3b8">Agentic RAG + self-reflection</small></button>
+        <button class="preset-btn" onclick="applyPreset('code')">🐍 Grade Python Code<br><small style="color:#94a3b8">Real sandbox execution</small></button>
+        <button class="preset-btn" onclick="applyPreset('security')">🛡️ Malicious Code<br><small style="color:#94a3b8">Real AST block</small></button>
+        <button class="preset-btn" onclick="applyPreset('career')">💼 Career Placement<br><small style="color:#94a3b8">SQL rules + HITL interrupt</small></button>
+        <button class="preset-btn" onclick="applyPreset('failing')">🔁 Failing Submission<br><small style="color:#94a3b8">Evaluator-Optimizer loop</small></button>
+        <button class="preset-btn" onclick="applyPreset('fallback')">⚠️ Graceful Fallback<br><small style="color:#94a3b8">SPR-9999 → Unable to verify</small></button>
       </div>
 
-      <label for="learnerSelect">Candidate Profile (Live SQLite Dataset)</label>
+      <label for="learnerSelect">Candidate Profile (snapshot of <code>sprints_learner_db.sqlite</code>)</label>
       <select id="learnerSelect"></select>
 
       <label for="queryInput">Query / Request</label>
@@ -99,15 +123,16 @@
       <label for="codeInput">Python Submission (optional — routes to Assessor)</label>
       <textarea id="codeInput" class="code"></textarea>
 
-      <label for="testInput">Automated Unit Tests</label>
+      <label for="testInput">Automated Unit Tests (one assert per line)</label>
       <textarea id="testInput" class="code" style="min-height:56px"></textarea>
 
       <button id="runBtn" class="run-btn" onclick="runOrchestrator()">Run Multi-Agent Orchestrator</button>
+      <div id="runtimeLine" class="runtime-line"></div>
     </section>
 
     <section class="card">
       <h2>
-        <span>Live Orchestrator Execution Trace</span>
+        <span>Orchestrator Execution Trace</span>
         <span id="statusBadge" style="font-size:12px;color:#94a3b8">Ready</span>
       </h2>
 
@@ -121,124 +146,814 @@
 
       <div class="metrics-row">
         <div class="metric-box"><div class="metric-val" id="m-route">—</div><div class="metric-lbl">Active Worker</div></div>
-        <div class="metric-box"><div class="metric-val" id="m-latency">—</div><div class="metric-lbl">Latency</div></div>
+        <div class="metric-box"><div class="metric-val" id="m-latency">—</div><div class="metric-lbl">Measured Latency</div></div>
         <div class="metric-box"><div class="metric-val" id="m-iters">—</div><div class="metric-lbl">Loop Passes</div></div>
         <div class="metric-box"><div class="metric-val" id="m-safety">—</div><div class="metric-lbl">Guardrail</div></div>
       </div>
 
-      <div id="responseBox" class="response-box">Choose any scenario on the left and click "Run Multi-Agent Orchestrator" to test the live multi-agent pipeline.</div>
+      <div id="responseBox" class="response-box">Choose any scenario on the left and click "Run Multi-Agent Orchestrator".</div>
 
       <div id="hitlPanel" class="hitl-panel">
         <h3 style="margin:0 0 6px;color:#fcd34d;font-size:15px">⏸️ HITL Interrupt Triggered — Human Advisor Sign-Off Required</h3>
         <div id="hitlReason" style="font-size:13.5px;color:#fef3c7;margin-bottom:10px"></div>
-        <label for="advisorNotes" style="color:#fde68a;margin-top:4px">Advisor Notes (Mohamed Atef El-Sayed)</label>
-        <input id="advisorNotes" type="text" value="Verified live database scores and portfolio. Approved for hiring partner referral." />
+        <label for="advisorNotes" style="color:#fde68a;margin-top:4px">Advisor Notes</label>
+        <input id="advisorNotes" type="text" value="Verified database scores and portfolio. Approved for hiring partner referral." />
+        <label for="overrideEmployer" style="color:#fde68a">Override Employer (used by "Modify")</label>
+        <select id="overrideEmployer"></select>
         <div class="hitl-actions">
           <button class="btn-approve" onclick="resumeHitl('approved')">✅ Approve Referral</button>
-          <button class="btn-modify" onclick="resumeHitl('modified')">✏️ Modify Partner</button>
+          <button id="btnModify" class="btn-modify" onclick="resumeHitl('modified')">✏️ Modify Partner</button>
           <button class="btn-reject" onclick="resumeHitl('rejected')">⛔ Reject / Hold</button>
         </div>
       </div>
 
       <details>
-        <summary>Inspect Pydantic Inter-Agent Handoffs &amp; Raw State JSON</summary>
+        <summary>Inspect Pydantic-shaped Inter-Agent Handoffs &amp; Raw State JSON</summary>
         <pre id="rawJson">{}</pre>
       </details>
     </section>
   </main>
 
-
   <script>
+    "use strict";
+
+    /* ------------------------------------------------------------------
+       Config mirrors src/sprints_orchestrator/config.py (DEFAULT_CONFIG)
+       ------------------------------------------------------------------ */
+    const CONFIG = {
+      maxRefinementIterations: 3,
+      ragLatencySlaMs: 1000,
+      ragTopK: 4,
+      ragMaxRewrites: 2,
+      ragRelevanceThreshold: 0.18,
+      replTimeoutSeconds: 3,
+      pyodideVersion: "0.26.4",
+    };
+
+    /* ------------------------------------------------------------------
+       Snapshot of data/sprints_learner_db.sqlite (learners, hiring_partners)
+       ------------------------------------------------------------------ */
     const LEARNERS = [
       { learner_id: "SPR-1001", name: "Ahmed Youssef", bootcamp_track: "Advanced Agentic AI", completed_modules: 12, python_assignment_score: 95, target_salary_egp: 30000, preferred_employers: "Fawry, Swvl", readiness_status: "Ready for Placement" },
       { learner_id: "SPR-1002", name: "Mona Ali", bootcamp_track: "Backend", completed_modules: 8, python_assignment_score: 78, target_salary_egp: 18000, preferred_employers: "Vodafone Egypt, e& Egypt", readiness_status: "In Progress" },
       { learner_id: "SPR-1003", name: "Karim Hassan", bootcamp_track: "Frontend", completed_modules: 15, python_assignment_score: 88, target_salary_egp: 15000, preferred_employers: "Swvl", readiness_status: "Ready for Placement" },
       { learner_id: "SPR-1004", name: "Fatima Ibrahim", bootcamp_track: "Data Science", completed_modules: 5, python_assignment_score: 60, target_salary_egp: 25000, preferred_employers: "Fawry", readiness_status: "Needs Review" },
       { learner_id: "SPR-1005", name: "Mahmoud Tareq", bootcamp_track: "Advanced Agentic AI", completed_modules: 10, python_assignment_score: 92, target_salary_egp: 35000, preferred_employers: "e& Egypt, Fawry", readiness_status: "In Progress" },
+      { learner_id: "SPR-1006", name: "Salma Ezzat", bootcamp_track: "Frontend", completed_modules: 14, python_assignment_score: 85, target_salary_egp: 12000, preferred_employers: "Vodafone Egypt, Swvl", readiness_status: "Ready for Placement" },
       { learner_id: "SPR-1007", name: "Youssef Adel", bootcamp_track: "Backend", completed_modules: 2, python_assignment_score: 40, target_salary_egp: 15000, preferred_employers: "Fawry", readiness_status: "Needs Review" },
+      { learner_id: "SPR-1008", name: "Nourhan Salem", bootcamp_track: "Data Science", completed_modules: 12, python_assignment_score: 89, target_salary_egp: 28000, preferred_employers: "Swvl, e& Egypt", readiness_status: "Ready for Placement" },
+      { learner_id: "SPR-1009", name: "Omar Farouk", bootcamp_track: "Advanced Agentic AI", completed_modules: 7, python_assignment_score: 75, target_salary_egp: 22000, preferred_employers: "Vodafone Egypt", readiness_status: "In Progress" },
+      { learner_id: "SPR-1010", name: "Habiba Mansour", bootcamp_track: "Frontend", completed_modules: 15, python_assignment_score: 90, target_salary_egp: 14000, preferred_employers: "Swvl, Fawry", readiness_status: "Ready for Placement" },
+      { learner_id: "SPR-1011", name: "Tarek Said", bootcamp_track: "Backend", completed_modules: 11, python_assignment_score: 81, target_salary_egp: 17000, preferred_employers: "Fawry, e& Egypt", readiness_status: "In Progress" },
+      { learner_id: "SPR-1012", name: "Laila Gamal", bootcamp_track: "Data Science", completed_modules: 3, python_assignment_score: 50, target_salary_egp: 20000, preferred_employers: "Vodafone Egypt", readiness_status: "Needs Review" },
       { learner_id: "SPR-1013", name: "Ali Mostafa", bootcamp_track: "Advanced Agentic AI", completed_modules: 12, python_assignment_score: 98, target_salary_egp: 40000, preferred_employers: "Fawry, Swvl, e& Egypt", readiness_status: "Ready for Placement" },
+      { learner_id: "SPR-1014", name: "Dina Magdy", bootcamp_track: "Backend", completed_modules: 14, python_assignment_score: 88, target_salary_egp: 20000, preferred_employers: "e& Egypt", readiness_status: "Ready for Placement" },
+      { learner_id: "SPR-1015", name: "Kareem Zaki", bootcamp_track: "Frontend", completed_modules: 5, python_assignment_score: 65, target_salary_egp: 10000, preferred_employers: "Swvl", readiness_status: "In Progress" },
+      { learner_id: "SPR-1016", name: "Rana Shawky", bootcamp_track: "Data Science", completed_modules: 11, python_assignment_score: 82, target_salary_egp: 24000, preferred_employers: "Fawry, Vodafone Egypt", readiness_status: "In Progress" },
+      { learner_id: "SPR-1017", name: "Hassan Othman", bootcamp_track: "Advanced Agentic AI", completed_modules: 4, python_assignment_score: 55, target_salary_egp: 25000, preferred_employers: "e& Egypt", readiness_status: "Needs Review" },
+      { learner_id: "SPR-1018", name: "Sara Nabil", bootcamp_track: "Frontend", completed_modules: 15, python_assignment_score: 95, target_salary_egp: 16000, preferred_employers: "Fawry, Swvl", readiness_status: "Ready for Placement" },
+      { learner_id: "SPR-1019", name: "Mostafa Amin", bootcamp_track: "Backend", completed_modules: 9, python_assignment_score: 72, target_salary_egp: 16000, preferred_employers: "Vodafone Egypt", readiness_status: "In Progress" },
+      { learner_id: "SPR-1020", name: "Nadine Fawzy", bootcamp_track: "Data Science", completed_modules: 12, python_assignment_score: 91, target_salary_egp: 30000, preferred_employers: "Swvl, e& Egypt", readiness_status: "Ready for Placement" },
       { learner_id: "SPR-1021", name: "Eslam Wael", bootcamp_track: "Advanced Agentic AI", completed_modules: 1, python_assignment_score: 0, target_salary_egp: 20000, preferred_employers: "Fawry", readiness_status: "Dropped" },
+      { learner_id: "SPR-1022", name: "Yasmin Fouad", bootcamp_track: "Backend", completed_modules: 13, python_assignment_score: 87, target_salary_egp: 19000, preferred_employers: "Vodafone Egypt, Fawry", readiness_status: "In Progress" },
+      { learner_id: "SPR-1023", name: "Khaled Sobhy", bootcamp_track: "Frontend", completed_modules: 15, python_assignment_score: 89, target_salary_egp: 15000, preferred_employers: "e& Egypt, Swvl", readiness_status: "Ready for Placement" },
+      { learner_id: "SPR-1024", name: "Mariam Radwan", bootcamp_track: "Data Science", completed_modules: 6, python_assignment_score: 68, target_salary_egp: 22000, preferred_employers: "Fawry", readiness_status: "In Progress" },
       { learner_id: "SPR-1025", name: "Amr Helmy", bootcamp_track: "Advanced Agentic AI", completed_modules: 12, python_assignment_score: 100, target_salary_egp: 45000, preferred_employers: "Fawry, e& Egypt, Swvl", readiness_status: "Ready for Placement" },
     ];
-    const PARTNERS = [
-      { partner_name: "Fawry", role_title: "AI Agent Systems Engineer", track: "Advanced Agentic AI", min_python_score: 85, min_salary_egp: 25000, max_salary_egp: 45000 },
-      { partner_name: "e& Egypt", role_title: "Agentic AI Platform Engineer", track: "Advanced Agentic AI", min_python_score: 88, min_salary_egp: 28000, max_salary_egp: 48000 },
-      { partner_name: "Swvl", role_title: "LLM & Automation Engineer", track: "Advanced Agentic AI", min_python_score: 85, min_salary_egp: 26000, max_salary_egp: 45000 },
-      { partner_name: "Vodafone Egypt", role_title: "AI Solutions Engineer (VOIS)", track: "Advanced Agentic AI", min_python_score: 80, min_salary_egp: 20000, max_salary_egp: 36000 },
-    ];
-    const CURRICULUM = [
-      { sprint: "Module 5", module: "LangGraph StateGraph & MemorySaver Isolation", text: "Unified TypedDict global state with MemorySaver checkpointer keyed by learner thread_id isolates concurrent sessions and enables HITL pause/resume." },
-      { sprint: "Module 6", module: "Agentic RAG Self-Reflection & Evaluator-Optimizer", text: "Advisor grades retrieval relevance and rewrites queries; Assessor pairs with an LLM-as-a-Judge strictly capped at a maximum of 3 refinement iterations." },
-      { sprint: "Module 4", module: "3-Layer Sandboxed Python REPL", text: "AST gatekeeper blocks os, sys, subprocess, socket, open, eval, exec, and __subclasses__; isolated python -I subprocess enforces a 3s timeout." },
+
+    const HIRING_PARTNERS = [
+      { opening_id: 1, partner_name: "Fawry", role_title: "AI Agent Systems Engineer", track: "Advanced Agentic AI", min_python_score: 85, min_salary_egp: 25000, max_salary_egp: 45000, location: "Smart Village, Giza" },
+      { opening_id: 2, partner_name: "Fawry", role_title: "Senior Python Backend Engineer", track: "Backend", min_python_score: 80, min_salary_egp: 18000, max_salary_egp: 32000, location: "Maadi, Cairo" },
+      { opening_id: 3, partner_name: "Fawry", role_title: "Applied Data Scientist", track: "Data Science", min_python_score: 82, min_salary_egp: 22000, max_salary_egp: 36000, location: "Smart Village, Giza" },
+      { opening_id: 4, partner_name: "Fawry", role_title: "Frontend React Engineer", track: "Frontend", min_python_score: 82, min_salary_egp: 14000, max_salary_egp: 24000, location: "Maadi, Cairo" },
+      { opening_id: 5, partner_name: "e& Egypt", role_title: "Agentic AI Platform Engineer", track: "Advanced Agentic AI", min_python_score: 88, min_salary_egp: 28000, max_salary_egp: 48000, location: "New Cairo" },
+      { opening_id: 6, partner_name: "e& Egypt", role_title: "Backend Microservices Engineer", track: "Backend", min_python_score: 80, min_salary_egp: 18000, max_salary_egp: 30000, location: "Smart Village, Giza" },
+      { opening_id: 7, partner_name: "e& Egypt", role_title: "ML & Data Analytics Engineer", track: "Data Science", min_python_score: 84, min_salary_egp: 24000, max_salary_egp: 38000, location: "New Cairo" },
+      { opening_id: 8, partner_name: "e& Egypt", role_title: "Frontend Platform Developer", track: "Frontend", min_python_score: 82, min_salary_egp: 15000, max_salary_egp: 25000, location: "New Cairo" },
+      { opening_id: 9, partner_name: "Swvl", role_title: "LLM & Automation Engineer", track: "Advanced Agentic AI", min_python_score: 85, min_salary_egp: 26000, max_salary_egp: 45000, location: "Cairo" },
+      { opening_id: 10, partner_name: "Swvl", role_title: "Mobility Data Scientist", track: "Data Science", min_python_score: 82, min_salary_egp: 24000, max_salary_egp: 35000, location: "Cairo" },
+      { opening_id: 11, partner_name: "Swvl", role_title: "Frontend Product Engineer", track: "Frontend", min_python_score: 80, min_salary_egp: 12000, max_salary_egp: 22000, location: "Cairo" },
+      { opening_id: 12, partner_name: "Vodafone Egypt", role_title: "AI Solutions Engineer (VOIS)", track: "Advanced Agentic AI", min_python_score: 80, min_salary_egp: 20000, max_salary_egp: 36000, location: "Smart Village, Giza" },
+      { opening_id: 13, partner_name: "Vodafone Egypt", role_title: "Backend API Engineer (VOIS)", track: "Backend", min_python_score: 78, min_salary_egp: 16000, max_salary_egp: 28000, location: "Smart Village, Giza" },
+      { opening_id: 14, partner_name: "Vodafone Egypt", role_title: "Data Science Analyst (VOIS)", track: "Data Science", min_python_score: 80, min_salary_egp: 20000, max_salary_egp: 32000, location: "Smart Village, Giza" },
+      { opening_id: 15, partner_name: "Vodafone Egypt", role_title: "Frontend Web Developer (VOIS)", track: "Frontend", min_python_score: 80, min_salary_egp: 12000, max_salary_egp: 20000, location: "Smart Village, Giza" },
     ];
 
-    function localOrchestrate(body) {
-      const learnerId = body.learner_id || "SPR-1001";
-      if (body.action === "resume") {
-        const l = LEARNERS.find(x => x.learner_id === learnerId) || { name: learnerId, target_salary_egp: 0 };
-        const d = body.decision || "approved";
-        const msg = d === "approved"
-          ? `[HITL APPROVED by ${body.advisor_name}] Career placement referral confirmed for ${l.name} (${learnerId}). Target salary: ${l.target_salary_egp.toLocaleString()} EGP. Notes: ${body.advisor_notes}`
-          : d === "modified"
-          ? `[HITL MODIFIED by ${body.advisor_name}] Updated placement focus for ${l.name} (${learnerId}) -> e& Egypt. Notes: ${body.advisor_notes}`
-          : `[HITL REJECTED by ${body.advisor_name}] Employer referral for ${l.name} (${learnerId}) held pending review. Notes: ${body.advisor_notes}`;
-        return { interrupted: false, state: { route: "career_matcher", hitl_decision: { decision: d }, final_response: msg } };
-      }
-      const q = (body.user_query || "").toLowerCase();
-      const code = body.submitted_code || "";
-      if (code.trim() || /grade|assess/.test(q)) {
-        const bad = code.match(/\bimport\s+(os|sys|subprocess|socket)|\b(eval|exec|open)\s*\(|__subclasses__|while\s+True/);
-        if (bad) {
-          return { interrupted: false, state: { route: "assessor", refinement_iterations: 1, sandbox_result: { success: false, security_blocked: true, violation_reason: "Blocked forbidden operation: " + bad[0], execution_time_ms: 0.9 }, final_response: "Submission blocked by the 3-Layer Python REPL Security Sandbox: Blocked forbidden operation '" + bad[0] + "'. Score: 0/100." } };
-        }
-        return { interrupted: false, state: { route: "assessor", refinement_iterations: 2, sandbox_result: { success: true, security_blocked: false, passed_tests: 2, total_tests: 2, execution_time_ms: 41.2 }, judge_evaluation: { approved: true, quality_score: 9.4 }, final_response: "Technical Assessment (Iteration 2/3): Score 100/100 — Pass. Executed securely in 41.2 ms (2/2 tests passed). Clean modular function with docstring verified by LLM-as-a-Judge (9.4/10)." } };
-      }
-      if (/salary|egp|placement|employer|fawry|swvl|career|ready/.test(q)) {
-        const l = LEARNERS.find(x => x.learner_id === learnerId);
-        if (!l) {
-          const fb = { status: "Unable to verify", component: "sqlite_db", reason: `No learner record found in SQLite database for learner_id='${learnerId}'.`, error_type: "RecordNotFound" };
-          return { interrupted: false, state: { route: "career_matcher", sql_trace: [`SELECT * FROM learners WHERE learner_id='${learnerId}'`], unable_to_verify: fb, final_response: "Unable to verify: " + fb.reason } };
-        }
-        const pref = l.preferred_employers.split(",").map(s => s.trim().toLowerCase());
-        const matched = PARTNERS.filter(p => p.track === l.bootcamp_track && l.python_assignment_score >= p.min_python_score && pref.includes(p.partner_name.toLowerCase()) && l.target_salary_egp <= p.max_salary_egp);
-        const pNames = matched.map(m => `${m.partner_name} (${m.role_title})`).join(", ") || "None";
+    /* ------------------------------------------------------------------
+       Retrieval corpus — chunks of data/curriculum/*.md with metadata,
+       standing in for the ChromaDB collection.
+       ------------------------------------------------------------------ */
+    const CURRICULUM = [
+      { source: "sprint1_foundations.md", sprint: "Sprint 1", module: "Module 1: Document Ingestion & Vectorization Pipelines", text: "Production RAG pipelines use LangChain document loaders, recursive character text splitters and ChromaDB as the persistent vector store. Chunk size 400-600 characters with 80-100 character overlap preserves semantic context. ChromaDB persistent collections use cosine similarity (hnsw:space cosine). Context retrieval must complete in under 1000 milliseconds to prevent orchestrator timeouts during high-concurrency cohort hours. Every chunk stores source, module_id, sprint and topic metadata so the Advisor Agent can cite exact modules." },
+      { source: "sprint1_foundations.md", sprint: "Sprint 1", module: "Module 2: Strongly Typed Prompt Engineering & Pydantic Output Parsers", text: "Pydantic v2 schemas are enforced across all prompt templates and output parsers. Every LLM call uses a structured PromptTemplate or ChatPromptTemplate bound to a Pydantic BaseModel. Output schemas include explicit field validators, Literal enums for routing decisions and confidence scores. When a tool fails or evidence is missing, agents emit a structured UnableToVerifyResponse rather than fabricating facts." },
+      { source: "sprint1_foundations.md", sprint: "Sprint 1", module: "Module 3: ReAct Agents & Custom SQL Tools", text: "A Reasoning and Acting (ReAct) agent is equipped with a read-only SQLite query tool over sprints_learner_db.sqlite. Schema columns: learner_id, name, bootcamp_track, completed_modules, python_assignment_score, target_salary_egp, preferred_employers, readiness_status. Only SELECT statements are permitted; destructive keywords DROP, DELETE, UPDATE, INSERT, ALTER, ATTACH and PRAGMA are rejected before execution. Any SQLite operational error or missing record returns a structured Unable to verify payload." },
+      { source: "sprint1_foundations.md", sprint: "Sprint 1", module: "Module 4: Secure Python REPL Tool for Automated Assessment", text: "The Assessor Agent grades Python submissions inside a strictly sandboxed REPL. An AST gatekeeper parses submitted code into an Abstract Syntax Tree and rejects forbidden imports (os, sys, subprocess, socket, shutil, pathlib, ctypes, importlib) and dangerous calls (eval, exec, compile, __import__, open, input). Only safe mathematical, container and string builtins are exposed. Execution runs with a strict 3 second timeout to neutralize infinite loops such as while True pass and denial-of-service attempts." },
+      { source: "sprint2_orchestration.md", sprint: "Sprint 2", module: "Module 5: Unified StateGraph Architecture & TypedDict Global State", text: "Sprint 2 moves from linear chains to a LangGraph StateGraph for stateful, cyclic and dynamically routed multi-agent orchestration. A single global TypedDict state (OrchestratorState) flows across all nodes, recording conversation history, learner_id, the active route, structured inter-agent handoff payloads, RAG retrieval artifacts, code grading iterations, SQL query results and HITL escalation flags. Conditional edges route dynamically between the Supervisor and the specialized worker nodes advisor, assessor, career_matcher and hitl_review." },
+      { source: "sprint2_orchestration.md", sprint: "Sprint 2", module: "Module 6: Session Isolation & Persistence with MemorySaver", text: "Serving thousands of concurrent learners makes context bleed between learners a critical privacy defect. The orchestrator compiles with MemorySaver() as its checkpointer. Every invocation passes config configurable thread_id set to the learner_id or a session-scoped thread ID, guaranteeing isolated multi-turn memory per learner and enabling pause and resume for Human-in-the-Loop interrupts." },
+      { source: "sprint2_orchestration.md", sprint: "Sprint 2", module: "Module 7: Agentic RAG with Self-Reflection (Advisor Agent)", text: "Rather than naive retrieve-and-generate, the Advisor Agent implements an Agentic RAG loop. Retrieve: query ChromaDB for top-k curriculum chunks. Self-reflect and grade: evaluate whether retrieved chunks actually answer the question against a relevance threshold and check faithfulness. Query rewrite: if context is insufficient, rewrite the query using platform terminology and re-retrieve, capped at 2 retries. Grounded generation: synthesize an answer citing the exact module and sprint number." },
+      { source: "sprint2_orchestration.md", sprint: "Sprint 2", module: "Module 8: Evaluator-Optimizer Pattern (Assessor Agent)", text: "To guarantee fair pedagogical Python grading, the Assessor worker executes code in the sandboxed REPL against unit tests, computes a numeric score from 0 to 100 and drafts actionable feedback. An LLM-as-a-Judge evaluator audits the score and feedback against grading criteria: correctness, edge-case coverage, code clarity, no hallucinated errors and constructive tone. If the judge requests improvements the Assessor refines its feedback and resubmits; the loop strictly halts after a maximum of 3 refinement iterations to bound token consumption and latency." },
+      { source: "sprint2_orchestration.md", sprint: "Sprint 2", module: "Module 9: HITL Escalation & Standardized Handoffs", text: "Because career placements with Fawry, e& Egypt, Swvl and Vodafone Egypt carry high reputational stakes, the graph invokes LangGraph interrupt() inside the hitl_review node whenever a learner is recommended for an employer referral, has Needs Review or Dropped status, requests a target salary above market band, or disputes an assessment grade. Execution pauses cleanly at the checkpoint until a human advisor resumes the thread with Command(resume={decision, advisor_notes}). All Orchestrator and worker messages are validated via Pydantic AgentHandoffMessage envelopes containing sender, recipient, task_type, payload, timestamp and correlation_id." },
+      { source: "career_placement_guide.md", sprint: "Placement Guide", module: "Readiness Thresholds for Employer Referrals", text: "Learners must meet database-verified criteria before automatic referral. Ready for Placement requires completed_modules at least 12, python_assignment_score at least 85 and readiness_status equal to Ready for Placement. In Progress learners are eligible for mock interviews and resume prep but not final employer submission without human advisor override. Needs Review covers a python_assignment_score below 65 or low module completion and requires targeted mentoring. Dropped learners are inactive and cannot be referred." },
+      { source: "career_placement_guide.md", sprint: "Placement Guide", module: "Egyptian Hiring Partners & Salary Bands (EGP / month)", text: "Fawry is fintech in Smart Village and Maadi with a minimum Python score of 85 and a band of 18,000 to 45,000 EGP, focused on payment APIs, fraud detection agents and LLM support automation. e& Egypt (Etisalat) is telecom and AI in Smart Village and New Cairo, minimum score 85, band 20,000 to 45,000 EGP, focused on enterprise AI orchestration. Swvl is mobility tech in Cairo, minimum score 82, band 14,000 to 40,000 EGP, focused on route optimization ML and agentic operations. Vodafone Egypt (VOIS) is telecom and global delivery in Smart Village, minimum score 80, band 15,000 to 35,000 EGP." },
+      { source: "career_placement_guide.md", sprint: "Placement Guide", module: "Zero-Hallucination & HITL Policy", text: "The Career Matcher Agent must never invent learner scores, completed modules or employer openings. All learner metrics must be queried live from sprints_learner_db.sqlite. Every employer placement referral must pass through the Human-in-the-Loop approval gate before being communicated as an official nomination." },
+    ];
+
+    /* ------------------------------------------------------------------
+       Layer 1: Supervisor router — deterministic weighted keyword scoring,
+       shaped like the RoutingDecision Pydantic model.
+       ------------------------------------------------------------------ */
+    const ROUTE_SIGNALS = {
+      assessor: ["grade", "grading", "assess", "assessment", "my code", "submission", "submit", "unit test", "asserts", "review my", "score my", "python script", "function i wrote", "debug"],
+      career_matcher: ["salary", "egp", "placement", "placed", "employer", "partner", "fawry", "swvl", "vodafone", "e& egypt", "etisalat", "career", "hiring", "referral", "job", "interview", "ready", "readiness"],
+      advisor: ["how", "what", "why", "explain", "curriculum", "module", "sprint", "langgraph", "memorysaver", "rag", "chromadb", "pydantic", "state", "retrieval", "sandbox", "evaluator", "optimizer", "hitl", "architecture", "learn"],
+    };
+    const STOPWORDS = new Set(["the", "a", "an", "and", "or", "is", "are", "was", "to", "of", "in", "on", "for", "with", "my", "me", "i", "it", "that", "this", "do", "does", "can", "you", "please", "about", "at", "be", "as", "by", "from", "so", "if", "not", "but", "have", "has"]);
+
+    function routeQuery(query, hasCode) {
+      const q = (query || "").toLowerCase();
+      if (hasCode) {
         return {
-          interrupted: true,
-          next_nodes: ["hitl_review"],
-          interrupt_payload: {
-            reason: `High-stakes employer referral for ${l.name} (${l.learner_id}) to ${matched.map(m => m.partner_name).join(", ") || "Partner"} requires human advisor approval.`,
-            proposed_match: {
-              rationale: `Verified DB record: ${l.name} (${l.learner_id}) | Track: ${l.bootcamp_track} | Modules: ${l.completed_modules} | Python: ${l.python_assignment_score}/100 | Matched: ${pNames}.`,
-              salary_alignment_note: `Target salary ${l.target_salary_egp.toLocaleString()} EGP verified against partner bands.`,
-            }
-          },
-          state: { route: "career_matcher", sql_trace: [`Action: query_learner_db('${learnerId}')`, `Observation: ${l.name} | Python=${l.python_assignment_score} | ${l.target_salary_egp.toLocaleString()} EGP`] }
+          target_agent: "assessor",
+          confidence: 0.99,
+          rationale: "A Python submission is present in the request payload, which deterministically routes to the Assessor node.",
+          matched_signals: ["<code submission>"],
         };
       }
+      const scores = {};
+      const hits = {};
+      for (const [agent, signals] of Object.entries(ROUTE_SIGNALS)) {
+        const matched = signals.filter((s) => q.includes(s));
+        hits[agent] = matched;
+        // Weight multi-word signals higher than single generic tokens.
+        scores[agent] = matched.reduce((acc, s) => acc + (s.includes(" ") ? 2.5 : 1), 0);
+      }
+      const ranked = Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
+      const best = ranked[0];
+      const total = Object.values(scores).reduce((a, b) => a + b, 0);
+      if (total === 0) {
+        return {
+          target_agent: "advisor",
+          confidence: 0.5,
+          rationale: "No routing signal matched, so the Supervisor falls back to the Advisor (curriculum Q&A) node.",
+          matched_signals: [],
+        };
+      }
+      const share = scores[best] / total;
+      const confidence = Math.min(0.97, Math.round((0.55 + 0.42 * share) * 100) / 100);
       return {
-        interrupted: false,
-        state: {
-          route: "advisor",
-          rag_latency_ms: 2.4,
-          rag_reflection_attempts: 1,
-          final_response: "Grounded Curriculum Answer (retrieved in 2.4 ms < 1000 ms SLA | Self-Reflection: GROUNDED):\n\n" + CURRICULUM.slice(0, 2).map(c => `- **[${c.sprint} | ${c.module}]**: ${c.text}`).join("\n")
-        }
+        target_agent: best,
+        confidence,
+        rationale: `Matched ${hits[best].length} ${best} signal(s) [${hits[best].join(", ")}] against ${total - scores[best]} competing signal weight.`,
+        matched_signals: hits[best],
       };
     }
 
-    async function loadLearners() {
+    /* ------------------------------------------------------------------
+       Layer 2a: Advisor — real local retrieval with measured latency,
+       self-reflection grading and capped query rewriting.
+       ------------------------------------------------------------------ */
+    const REWRITE_GLOSSARY = {
+      memory: "memorysaver checkpointer thread_id session isolation",
+      session: "memorysaver thread_id isolation checkpointer",
+      loop: "evaluator optimizer refinement iterations judge",
+      iterations: "evaluator optimizer refinement cap judge",
+      sandbox: "ast gatekeeper restricted builtins timeout repl",
+      security: "ast gatekeeper forbidden imports restricted builtins",
+      speed: "latency sla milliseconds retrieval",
+      fast: "latency sla milliseconds retrieval",
+      slow: "latency sla milliseconds retrieval",
+      database: "sqlite read-only select learners hiring_partners react",
+      sql: "sqlite read-only select learners hiring_partners react",
+      salary: "salary bands egp hiring partners readiness thresholds",
+      approval: "hitl interrupt human advisor resume command",
+      human: "hitl interrupt advisor resume checkpoint",
+      routing: "supervisor conditional edges stategraph route",
+      schema: "pydantic output parser validators literal enums",
+    };
+
+    function tokenize(text) {
+      return (text.toLowerCase().match(/[a-z_&][a-z0-9_&]+/g) || []).filter((t) => !STOPWORDS.has(t));
+    }
+
+    const DOC_TOKENS = CURRICULUM.map((d) => new Set(tokenize(d.module + " " + d.text)));
+    const IDF = (() => {
+      const df = new Map();
+      DOC_TOKENS.forEach((set) => set.forEach((t) => df.set(t, (df.get(t) || 0) + 1)));
+      const idf = new Map();
+      df.forEach((count, term) => idf.set(term, Math.log(1 + CURRICULUM.length / count)));
+      return idf;
+    })();
+
+    function retrieve(query, topK) {
+      const qTokens = tokenize(query);
+      if (!qTokens.length) return [];
+      const maxPossible = qTokens.reduce((a, t) => a + (IDF.get(t) || Math.log(1 + CURRICULUM.length)), 0);
+      const scored = CURRICULUM.map((doc, i) => {
+        let raw = 0;
+        qTokens.forEach((t) => { if (DOC_TOKENS[i].has(t)) raw += IDF.get(t) || 0; });
+        return { doc, relevance: maxPossible > 0 ? raw / maxPossible : 0 };
+      });
+      return scored.sort((a, b) => b.relevance - a.relevance).slice(0, topK).filter((r) => r.relevance > 0);
+    }
+
+    function rewriteQuery(query) {
+      const q = query.toLowerCase();
+      const additions = [];
+      for (const [trigger, expansion] of Object.entries(REWRITE_GLOSSARY)) {
+        if (q.includes(trigger)) additions.push(expansion);
+      }
+      if (!additions.length) additions.push("langgraph stategraph orchestrator agent module sprint");
+      return (query + " " + additions.join(" ")).trim();
+    }
+
+    function runAdvisor(query) {
+      const t0 = performance.now();
+      const attempts = [];
+      let activeQuery = query;
+      let results = [];
+      let grounded = false;
+      for (let attempt = 1; attempt <= CONFIG.ragMaxRewrites + 1; attempt++) {
+        results = retrieve(activeQuery, CONFIG.ragTopK);
+        const top = results.length ? results[0].relevance : 0;
+        grounded = top >= CONFIG.ragRelevanceThreshold;
+        attempts.push({
+          attempt,
+          query: activeQuery,
+          top_relevance: Math.round(top * 1000) / 1000,
+          reflection: grounded ? "GROUNDED" : "INSUFFICIENT_CONTEXT",
+          retrieved: results.map((r) => r.doc.module),
+        });
+        if (grounded || attempt === CONFIG.ragMaxRewrites + 1) break;
+        activeQuery = rewriteQuery(activeQuery);
+      }
+      const latency = Math.round((performance.now() - t0) * 100) / 100;
+      const cited = results.slice(0, 2);
+      const body = cited.length
+        ? cited.map((r) => `- **[${r.doc.sprint} | ${r.doc.module}]** (relevance ${(r.relevance * 100).toFixed(1)}%)\n  ${r.doc.text.slice(0, 420)}${r.doc.text.length > 420 ? "…" : ""}\n  _source: data/curriculum/${r.doc.source}_`).join("\n\n")
+        : "No curriculum chunk cleared the relevance threshold after the capped rewrites.";
+      const slaPass = latency < CONFIG.ragLatencySlaMs;
+      return {
+        interrupted: false,
+        routing_decision: null,
+        state: {
+          route: "advisor",
+          rag_latency_ms: latency,
+          rag_sla_pass: slaPass,
+          rag_reflection_attempts: attempts.length,
+          rag_grounded: grounded,
+          rag_trace: attempts,
+          retrieved_modules: results.map((r) => r.doc.module),
+          final_response:
+            `Grounded Curriculum Answer (retrieved in ${latency} ms ${slaPass ? "<" : ">="} ${CONFIG.ragLatencySlaMs} ms SLA | ` +
+            `self-reflection: ${grounded ? "GROUNDED" : "INSUFFICIENT_CONTEXT"} after ${attempts.length} pass(es)):\n\n${body}` +
+            (grounded ? "" : "\n\nThe Advisor would hand this back to the Supervisor rather than answer from ungrounded context."),
+        },
+      };
+    }
+
+    /* ------------------------------------------------------------------
+       Layer 2b: Assessor — real CPython execution in the browser via
+       Pyodide. Port of src/sprints_orchestrator/tools/python_repl.py.
+       ------------------------------------------------------------------ */
+    const SANDBOX_PY = `
+import ast, io, json, math, statistics, collections, itertools, functools, re, time
+from contextlib import redirect_stdout, redirect_stderr
+
+FORBIDDEN_IMPORTS = frozenset({
+    "os", "sys", "subprocess", "socket", "shutil", "pathlib", "ctypes",
+    "importlib", "builtins", "http", "urllib", "requests", "multiprocessing",
+    "threading", "signal", "pickle", "marshal", "pty", "fcntl", "resource",
+    "webbrowser",
+})
+FORBIDDEN_CALLS = frozenset({
+    "eval", "exec", "compile", "__import__", "open", "input", "globals",
+    "locals", "vars", "getattr", "setattr", "delattr", "breakpoint", "memoryview",
+})
+FORBIDDEN_ATTRIBUTES = frozenset({
+    "__subclasses__", "__bases__", "__mro__", "__globals__", "__builtins__",
+    "__class__", "__code__", "__closure__", "__import__",
+})
+
+
+def audit_python_ast(code):
+    """Block security escapes before execution. Mirrors the repo implementation."""
+    try:
+        tree = ast.parse(code)
+    except SyntaxError as exc:
+        return "SyntaxError: %s (line %s)" % (exc.msg, exc.lineno)
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                root_mod = alias.name.split(".")[0]
+                if root_mod in FORBIDDEN_IMPORTS:
+                    return "Blocked forbidden import: '%s'" % root_mod
+        elif isinstance(node, ast.ImportFrom):
+            root_mod = (node.module or "").split(".")[0]
+            if root_mod in FORBIDDEN_IMPORTS:
+                return "Blocked forbidden import from: '%s'" % root_mod
+        elif isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Name) and node.func.id in FORBIDDEN_CALLS:
+                return "Blocked forbidden builtin call: '%s()'" % node.func.id
+        elif isinstance(node, ast.Attribute):
+            if node.attr in FORBIDDEN_ATTRIBUTES:
+                return "Blocked forbidden dunder attribute access: '.%s'" % node.attr
+
+    # Browser-only guard: the CLI enforces a 3s subprocess timeout, which a
+    # single-threaded WASM runtime cannot interrupt, so reject provably
+    # unbounded loops statically instead of hanging the tab.
+    for node in ast.walk(tree):
+        if isinstance(node, ast.While) and isinstance(node.test, ast.Constant) and node.test.value is True:
+            if not any(isinstance(child, ast.Break) for child in ast.walk(node)):
+                return ("Browser-demo guard: unbounded 'while True' loop rejected "
+                        "(the CLI runtime enforces a %ss subprocess timeout instead)" % TIMEOUT_SECONDS)
+    return None
+
+
+SAFE_BUILTINS = {
+    "abs": abs, "all": all, "any": any, "bool": bool, "dict": dict,
+    "enumerate": enumerate, "filter": filter, "float": float, "int": int,
+    "isinstance": isinstance, "len": len, "list": list, "map": map,
+    "max": max, "min": min, "pow": pow, "print": print, "range": range,
+    "reversed": reversed, "round": round, "set": set, "slice": slice,
+    "sorted": sorted, "str": str, "sum": sum, "tuple": tuple, "zip": zip,
+    "Exception": Exception, "ValueError": ValueError, "TypeError": TypeError,
+    "KeyError": KeyError, "IndexError": IndexError,
+    "ZeroDivisionError": ZeroDivisionError, "AssertionError": AssertionError,
+}
+SAFE_MODULES = {
+    "math": math, "statistics": statistics, "collections": collections,
+    "itertools": itertools, "functools": functools, "re": re,
+}
+
+
+def _safe_import(name, globals=None, locals=None, fromlist=(), level=0):
+    if name in SAFE_MODULES:
+        return SAFE_MODULES[name]
+    raise ImportError("Module '%s' is not allowed in the sandbox." % name)
+
+
+SAFE_BUILTINS["__import__"] = _safe_import
+
+
+def run_sandboxed_python(code, test_code=""):
+    started = time.perf_counter()
+
+    violation = audit_python_ast(code)
+    if violation is None and test_code.strip():
+        test_violation = audit_python_ast(test_code)
+        if test_violation is not None:
+            violation = "In unit tests: " + test_violation
+    if violation is not None:
+        return json.dumps({
+            "success": False, "security_blocked": True, "violation_reason": violation,
+            "stdout": "", "stderr": "", "passed_tests": 0, "total_tests": 0,
+            "execution_time_ms": round((time.perf_counter() - started) * 1000, 2),
+        })
+
+    stdout_buf, stderr_buf = io.StringIO(), io.StringIO()
+    env = {"__builtins__": SAFE_BUILTINS}
+    passed = total = 0
+    ok = True
+    try:
+        with redirect_stdout(stdout_buf), redirect_stderr(stderr_buf):
+            exec(compile(code, "<learner_submission>", "exec"), env, env)
+            if test_code.strip():
+                for line in test_code.strip().splitlines():
+                    stmt = line.strip()
+                    if not stmt or stmt.startswith("#"):
+                        continue
+                    total += 1
+                    try:
+                        exec(compile(stmt, "<unit_test>", "exec"), env, env)
+                        passed += 1
+                    except AssertionError as ae:
+                        detail = str(ae)
+                        stderr_buf.write("Test failed: %s%s\\n" % (stmt, " — %s" % detail if detail else ""))
+                        ok = False
+                    except Exception as te:
+                        stderr_buf.write("Test error on '%s': %s: %s\\n" % (stmt, type(te).__name__, te))
+                        ok = False
+    except Exception as exc:
+        ok = False
+        stderr_buf.write("%s: %s\\n" % (type(exc).__name__, exc))
+
+    return json.dumps({
+        "success": ok and (total == 0 or passed == total),
+        "security_blocked": False, "violation_reason": None,
+        "stdout": stdout_buf.getvalue(), "stderr": stderr_buf.getvalue(),
+        "passed_tests": passed, "total_tests": total,
+        "execution_time_ms": round((time.perf_counter() - started) * 1000, 2),
+    })
+`;
+
+    let pyodidePromise = null;
+    let pyodideFailed = false;
+
+    function setRuntimeLine(text, color) {
+      const el = document.getElementById("runtimeLine");
+      el.textContent = text;
+      el.style.color = color || "#94a3b8";
+    }
+
+    function loadSandboxRuntime() {
+      if (pyodidePromise) return pyodidePromise;
+      pyodidePromise = (async () => {
+        const base = `https://cdn.jsdelivr.net/pyodide/v${CONFIG.pyodideVersion}/full/`;
+        setRuntimeLine("Loading CPython sandbox (Pyodide, ~10 MB, first run only)…", "#fcd34d");
+        if (!window.loadPyodide) {
+          await new Promise((resolve, reject) => {
+            const tag = document.createElement("script");
+            tag.src = base + "pyodide.js";
+            tag.onload = resolve;
+            tag.onerror = () => reject(new Error("Could not load pyodide.js from the CDN."));
+            document.head.appendChild(tag);
+          });
+        }
+        const py = await window.loadPyodide({ indexURL: base });
+        py.globals.set("TIMEOUT_SECONDS", CONFIG.replTimeoutSeconds);
+        py.runPython(SANDBOX_PY);
+        setRuntimeLine(`CPython ${py.runPython("__import__('platform').python_version()")} sandbox ready (Pyodide ${CONFIG.pyodideVersion}).`, "#6ee7b7");
+        return py;
+      })().catch((err) => {
+        pyodideFailed = true;
+        setRuntimeLine("Sandbox runtime unavailable — grading falls back to static AST checks only. " + err.message, "#fca5a5");
+        throw err;
+      });
+      return pyodidePromise;
+    }
+
+    /** Fallback AST-ish audit in JS, used only if Pyodide cannot load. */
+    function fallbackAudit(code) {
+      const patterns = [
+        [/\bimport\s+(os|sys|subprocess|socket|shutil|pathlib|ctypes|importlib|builtins|urllib|requests|threading|pickle)\b/, "Blocked forbidden import"],
+        [/\bfrom\s+(os|sys|subprocess|socket|shutil|pathlib|ctypes|importlib|builtins|urllib|requests|threading|pickle)\b/, "Blocked forbidden import from"],
+        [/\b(eval|exec|compile|__import__|open|input|globals|locals|vars|getattr|setattr|delattr|breakpoint)\s*\(/, "Blocked forbidden builtin call"],
+        [/__(subclasses|bases|mro|globals|builtins|class|code|closure|import)__/, "Blocked forbidden dunder attribute access"],
+        [/while\s+True\s*:/, "Browser-demo guard: unbounded 'while True' loop rejected"],
+      ];
+      for (const [re, label] of patterns) {
+        const m = code.match(re);
+        if (m) return `${label}: '${m[0].trim()}'`;
+      }
+      return null;
+    }
+
+    async function executeSubmission(code, testCode) {
+      try {
+        const py = await loadSandboxRuntime();
+        const raw = py.globals.get("run_sandboxed_python")(code, testCode || "");
+        const result = JSON.parse(raw);
+        result.engine = `pyodide-${CONFIG.pyodideVersion} (real CPython)`;
+        return result;
+      } catch (err) {
+        const violation = fallbackAudit(code);
+        return {
+          success: false,
+          security_blocked: Boolean(violation),
+          violation_reason: violation,
+          stdout: "",
+          stderr: violation ? "" : `Sandbox runtime unavailable: ${err.message}`,
+          passed_tests: 0,
+          total_tests: 0,
+          execution_time_ms: 0,
+          engine: "js-fallback (static checks only — code was NOT executed)",
+          degraded: true,
+        };
+      }
+    }
+
+    /**
+     * Evaluator-Optimizer loop: the Assessor drafts feedback, the judge audits it
+     * against the repo's criteria, and the Assessor refines. Hard cap of 3.
+     */
+    function judgeFeedback(feedback, sandbox, iteration) {
+      const missing = [];
+      if (!/\b\d{1,3}\/100\b/.test(feedback.summary)) missing.push("Summary must state the exact score out of 100.");
+      if (sandbox.total_tests > 0 && !feedback.summary.includes(`${sandbox.passed_tests}/${sandbox.total_tests} tests passed`)) {
+        missing.push("Summary must report the verified test pass count.");
+      }
+      if (feedback.score < 100 && !feedback.improvements.length) {
+        missing.push("Must include specific actionable improvement steps for a non-perfect score.");
+      }
+      const approved = missing.length === 0 || iteration >= CONFIG.maxRefinementIterations;
+      return {
+        approved,
+        quality_score: Math.round((approved ? 9.2 - 0.3 * (iteration - 1) : 6.4) * 10) / 10,
+        refinement_instructions: missing.join(" "),
+        criteria_checked: ["correctness", "edge-case coverage", "code clarity", "no hallucinated errors", "constructive tone"],
+      };
+    }
+
+    async function runAssessor(code, testCode) {
+      const sandbox = await executeSubmission(code, testCode);
+
+      if (sandbox.security_blocked) {
+        return {
+          interrupted: false,
+          state: {
+            route: "assessor",
+            refinement_iterations: 1,
+            sandbox_result: sandbox,
+            judge_evaluation: { approved: true, quality_score: 10, refinement_instructions: "", criteria_checked: ["security"] },
+            final_response:
+              `Submission blocked by the 3-Layer Python REPL Security Sandbox.\n\n` +
+              `Violation: ${sandbox.violation_reason}\nEngine: ${sandbox.engine}\n` +
+              `Audited in ${sandbox.execution_time_ms} ms — the code was never executed. Score: 0/100.`,
+          },
+        };
+      }
+
+      if (sandbox.degraded) {
+        return {
+          interrupted: false,
+          state: {
+            route: "assessor",
+            refinement_iterations: 1,
+            sandbox_result: sandbox,
+            final_response:
+              `Unable to verify: the in-browser CPython sandbox could not be loaded, so this submission was not executed ` +
+              `and no score can be reported. ${sandbox.stderr}\n\nRun the real grader locally: python -m sprints_orchestrator.cli`,
+          },
+        };
+      }
+
+      // Deterministic rubric score grounded in the live execution above.
+      const score = sandbox.total_tests > 0
+        ? Math.round((sandbox.passed_tests / sandbox.total_tests) * 100)
+        : (sandbox.success ? 100 : 0);
+      const verdict = score >= 80 ? "Pass" : score >= 50 ? "Needs Improvement" : "Fail";
+
+      const improvements = [];
+      if (sandbox.total_tests > 0 && sandbox.passed_tests < sandbox.total_tests) {
+        improvements.push("Fix the failing assertion(s) reported in stderr before resubmitting.");
+      }
+      if (!/"""|'''/.test(code)) improvements.push("Add a docstring describing arguments, return value and units.");
+      if (!/->|:\s*(int|float|str|bool|list|dict)\b/.test(code)) improvements.push("Add type hints to the function signature.");
+      if (sandbox.stderr.trim() && !sandbox.security_blocked) improvements.push("Handle the runtime error surfaced during execution.");
+
+      const judgeTrace = [];
+      let iteration = 0;
+      let feedback;
+      let judge;
+      do {
+        iteration += 1;
+        // Iteration 1 is the Assessor's terse first draft (the LLM drafting call is
+        // stubbed in this static build). The judge below audits it for real and the
+        // Assessor only expands the summary once the judge has named what is missing.
+        if (iteration === 1) {
+          feedback = {
+            score,
+            verdict,
+            summary: `Technical Assessment (Iteration 1/${CONFIG.maxRefinementIterations}): Score ${score}/100 — ${verdict}.`,
+            improvements: [],
+            draft_mode: "terse first draft",
+          };
+        } else {
+          const note = judge && judge.refinement_instructions ? ` [Refined v${iteration}: ${judge.refinement_instructions}]` : "";
+          if (score < 100 && !improvements.length) {
+            improvements.push("Extend unit-test coverage with edge cases (zero, negative and boundary inputs).");
+          }
+          feedback = {
+            score,
+            verdict,
+            summary:
+              `Technical Assessment (Iteration ${iteration}/${CONFIG.maxRefinementIterations}): Score ${score}/100 — ${verdict}. ` +
+              `Executed real CPython in ${sandbox.execution_time_ms} ms` +
+              (sandbox.total_tests > 0 ? ` (${sandbox.passed_tests}/${sandbox.total_tests} tests passed).` : " (no unit tests supplied).") +
+              note,
+            improvements: improvements.slice(),
+            draft_mode: "judge-refined",
+          };
+        }
+        judge = judgeFeedback(feedback, sandbox, iteration);
+        judgeTrace.push({ iteration, judge_approved: judge.approved, quality_score: judge.quality_score, refinement_instructions: judge.refinement_instructions });
+      } while (!judge.approved && iteration < CONFIG.maxRefinementIterations);
+
+      const detail = [
+        feedback.summary,
+        sandbox.stdout.trim() ? `\nstdout:\n${sandbox.stdout.trim()}` : "",
+        sandbox.stderr.trim() ? `\nstderr:\n${sandbox.stderr.trim()}` : "",
+        feedback.improvements.length ? `\nNext steps:\n${feedback.improvements.map((s) => "• " + s).join("\n")}` : "",
+        `\nJudge: ${judge.approved ? "approved" : "capped"} at iteration ${iteration}/${CONFIG.maxRefinementIterations} (quality ${judge.quality_score}/10). Engine: ${sandbox.engine}.`,
+      ].filter(Boolean).join("\n");
+
+      return {
+        interrupted: false,
+        state: {
+          route: "assessor",
+          refinement_iterations: iteration,
+          sandbox_result: sandbox,
+          assessor_feedback: feedback,
+          judge_evaluation: judge,
+          judge_trace: judgeTrace,
+          final_response: detail,
+        },
+      };
+    }
+
+    /* ------------------------------------------------------------------
+       Layer 2c: Career Matcher — ReAct-style read-only query over the DB
+       snapshot, applying the repo's eligibility rules.
+       ------------------------------------------------------------------ */
+    function runCareerMatcher(learnerId) {
+      const t0 = performance.now();
+      const sqlTrace = [
+        `Thought: I must verify this learner against the database before proposing any referral.`,
+        `Action: query_learner_db("SELECT learner_id, name, bootcamp_track, completed_modules, python_assignment_score, target_salary_egp, preferred_employers, readiness_status FROM learners WHERE learner_id = '${learnerId}'")`,
+      ];
+      const learner = LEARNERS.find((l) => l.learner_id === learnerId);
+
+      if (!learner) {
+        sqlTrace.push("Observation: 0 rows returned.");
+        const fallback = {
+          status: "Unable to verify",
+          component: "sqlite_db",
+          reason: `No learner record found in the database for learner_id='${learnerId}'.`,
+          error_type: "RecordNotFound",
+          suggested_action: "Confirm the learner ID with the Sprints admin team before any referral.",
+        };
+        return {
+          interrupted: false,
+          state: {
+            route: "career_matcher",
+            sql_trace: sqlTrace,
+            sql_latency_ms: Math.round((performance.now() - t0) * 100) / 100,
+            unable_to_verify: fallback,
+            final_response: `Unable to verify: ${fallback.reason}\n\nThe Career Matcher returns a structured fallback instead of inventing a placement — ${fallback.suggested_action}`,
+          },
+        };
+      }
+
+      sqlTrace.push(`Observation: ${learner.name} | track=${learner.bootcamp_track} | modules=${learner.completed_modules} | python=${learner.python_assignment_score} | target=${learner.target_salary_egp.toLocaleString()} EGP | status=${learner.readiness_status}`);
+      sqlTrace.push(`Action: query_openings("SELECT partner_name, role_title, min_python_score, min_salary_egp, max_salary_egp, location FROM hiring_partners WHERE track = '${learner.bootcamp_track}' ORDER BY max_salary_egp DESC")`);
+
+      const trackOpenings = HIRING_PARTNERS
+        .filter((p) => p.track === learner.bootcamp_track)
+        .sort((a, b) => b.max_salary_egp - a.max_salary_egp);
+      sqlTrace.push(`Observation: ${trackOpenings.length} opening(s) on the ${learner.bootcamp_track} track.`);
+
+      const preferred = new Set(learner.preferred_employers.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean));
+      const matched = trackOpenings.filter((p) =>
+        learner.python_assignment_score >= p.min_python_score &&
+        preferred.has(p.partner_name.toLowerCase()) &&
+        learner.target_salary_egp <= p.max_salary_egp
+      );
+      // Alternates: openings the learner clears on score and salary band but did
+      // not list as preferred — what a human advisor would actually switch to.
+      const alternates = trackOpenings.filter((p) =>
+        learner.python_assignment_score >= p.min_python_score &&
+        learner.target_salary_egp <= p.max_salary_egp &&
+        !matched.some((m) => m.opening_id === p.opening_id)
+      );
+
+      const eligible = learner.readiness_status === "Ready for Placement" && matched.length > 0;
+      const matchLabel = matched.map((m) => `${m.partner_name} — ${m.role_title} (${m.min_salary_egp.toLocaleString()}–${m.max_salary_egp.toLocaleString()} EGP, ${m.location})`);
+      sqlTrace.push(`Observation: ${matched.length} preferred-partner match(es); ${alternates.length} non-preferred alternate(s).`);
+
+      let reason;
+      if (learner.readiness_status === "Dropped") {
+        reason = `${learner.name} (${learner.learner_id}) is marked 'Dropped' and cannot be referred under the placement policy. Human advisor review required before any contact.`;
+      } else if (eligible) {
+        reason = `High-stakes employer referral for ${learner.name} (${learner.learner_id}) to ${matched.map((m) => m.partner_name).join(", ")} requires human advisor approval.`;
+      } else if (matched.length === 0) {
+        reason = `${learner.name} (${learner.learner_id}) clears no preferred-partner opening (score ${learner.python_assignment_score}, target ${learner.target_salary_egp.toLocaleString()} EGP, status '${learner.readiness_status}'); advisor guidance required.`;
+      } else {
+        reason = `${learner.name} (${learner.learner_id}) matches ${matched.length} opening(s) but readiness is '${learner.readiness_status}', not 'Ready for Placement' — advisor override required.`;
+      }
+
+      const rationale =
+        `Verified DB record: ${learner.name} (${learner.learner_id}) | Track: ${learner.bootcamp_track} | ` +
+        `Modules: ${learner.completed_modules} | Python: ${learner.python_assignment_score}/100 | Status: ${learner.readiness_status}\n` +
+        `Preferred employers: ${learner.preferred_employers}\n` +
+        `Matched openings: ${matchLabel.length ? matchLabel.join("; ") : "None"}\n` +
+        `Policy check: Ready for Placement requires modules ≥ 12, score ≥ 85 and status 'Ready for Placement' → ${eligible ? "PASS" : "FAIL"}`;
+
+      return {
+        interrupted: true,
+        next_nodes: ["hitl_review"],
+        interrupt_payload: {
+          reason,
+          allowed_decisions: ["approved", "modified", "rejected"],
+          proposed_match: {
+            learner_id: learner.learner_id,
+            learner_name: learner.name,
+            readiness_status: learner.readiness_status,
+            auto_referral_eligible: eligible,
+            matched_openings: matched,
+            alternate_openings: alternates,
+            rationale,
+            salary_alignment_note: matched.length
+              ? `Target salary ${learner.target_salary_egp.toLocaleString()} EGP sits inside the matched band (${Math.min(...matched.map((m) => m.min_salary_egp)).toLocaleString()}–${Math.max(...matched.map((m) => m.max_salary_egp)).toLocaleString()} EGP).`
+              : `Target salary ${learner.target_salary_egp.toLocaleString()} EGP could not be aligned to any preferred-partner band on this track.`,
+          },
+        },
+        state: {
+          route: "career_matcher",
+          sql_trace: sqlTrace,
+          sql_latency_ms: Math.round((performance.now() - t0) * 100) / 100,
+          thread_id: learner.learner_id,
+        },
+      };
+    }
+
+    function resumeCareerMatcher(decision, advisorNotes, overrideEmployer) {
+      const proposal = (lastRun && lastRun.interrupt_payload && lastRun.interrupt_payload.proposed_match) || {};
+      const learnerName = proposal.learner_name || "the learner";
+      const learnerId = proposal.learner_id || "unknown";
+      const matchedNames = (proposal.matched_openings || []).map((m) => m.partner_name).join(", ") || "no preferred partner";
+      const notes = advisorNotes && advisorNotes.trim() ? advisorNotes.trim() : "Cleared for partner submission.";
+
+      let message;
+      if (decision === "approved") {
+        message =
+          `[HITL APPROVED] Career placement referral confirmed for ${learnerName} (${learnerId}) to ${matchedNames}. ` +
+          `${proposal.salary_alignment_note || ""}\nAdvisor notes: ${notes}`;
+      } else if (decision === "modified") {
+        const target = overrideEmployer || (proposal.alternate_openings || [])[0];
+        message = target
+          ? `[HITL MODIFIED] Placement plan for ${learnerName} (${learnerId}) redirected to ${target.partner_name} — ${target.role_title} ` +
+            `(${target.min_salary_egp.toLocaleString()}–${target.max_salary_egp.toLocaleString()} EGP, ${target.location}; min score ${target.min_python_score}).\n` +
+            `Advisor notes: ${notes}`
+          : `[HITL MODIFIED] No alternate opening on this track clears ${learnerName}'s score and salary band, so the referral is held.\nAdvisor notes: ${notes}`;
+      } else {
+        message =
+          `[HITL REJECTED] Employer referral for ${learnerName} (${learnerId}) held pending further readiness review.\n` +
+          `Advisor notes: ${notes}`;
+      }
+
+      return {
+        interrupted: false,
+        state: {
+          route: "career_matcher",
+          thread_id: learnerId,
+          sql_trace: (lastRun && lastRun.state && lastRun.state.sql_trace) || [],
+          hitl_decision: {
+            decision,
+            advisor_notes: notes,
+            override_employer: decision === "modified" && overrideEmployer ? overrideEmployer.partner_name : null,
+          },
+          final_response: message,
+        },
+      };
+    }
+
+    /* ------------------------------------------------------------------
+       Graph entry point
+       ------------------------------------------------------------------ */
+    let lastRun = null;
+
+    async function orchestrate(body) {
+      const learnerId = body.learner_id || "SPR-1001";
+      const code = (body.submitted_code || "").trim();
+      const routing = routeQuery(body.user_query, Boolean(code));
+
+      let result;
+      if (routing.target_agent === "assessor" && code) {
+        result = await runAssessor(code, body.test_code || "");
+      } else if (routing.target_agent === "career_matcher") {
+        result = runCareerMatcher(learnerId);
+      } else if (routing.target_agent === "assessor" && !code) {
+        result = {
+          interrupted: false,
+          state: {
+            route: "assessor",
+            refinement_iterations: 0,
+            final_response: "The Supervisor routed to the Assessor, but no Python submission was supplied. Paste code in the submission box and run again.",
+          },
+        };
+      } else {
+        result = runAdvisor(body.user_query || "");
+      }
+
+      result.routing_decision = routing;
+      result.state = Object.assign({ learner_id: learnerId, thread_id: learnerId }, result.state);
+      result.handoff = {
+        sender: "orchestrator",
+        recipient: routing.target_agent,
+        task_type: routing.target_agent === "assessor" ? "grade_submission" : routing.target_agent === "career_matcher" ? "match_placement" : "answer_curriculum",
+        correlation_id: `${learnerId}-${Date.now()}`,
+        timestamp: new Date().toISOString(),
+      };
+      return result;
+    }
+
+    /* ------------------------------------------------------------------
+       UI
+       ------------------------------------------------------------------ */
+    function loadLearners() {
       const sel = document.getElementById("learnerSelect");
       sel.innerHTML = "";
-      LEARNERS.forEach(l => {
+      LEARNERS.forEach((l) => {
         const opt = document.createElement("option");
         opt.value = l.learner_id;
         opt.textContent = `${l.learner_id} — ${l.name} (${l.bootcamp_track} | Score: ${l.python_assignment_score} | ${l.target_salary_egp.toLocaleString()} EGP | ${l.readiness_status})`;
         sel.appendChild(opt);
       });
-      const u = document.createElement("option");
-      u.value = "SPR-9999";
-      u.textContent = "SPR-9999 — Unknown Candidate (Test 'Unable to verify' Fallback)";
-      sel.appendChild(u);
+      const unknown = document.createElement("option");
+      unknown.value = "SPR-9999";
+      unknown.textContent = "SPR-9999 — Unknown Candidate (tests the 'Unable to verify' fallback)";
+      sel.appendChild(unknown);
       applyPreset("rag");
     }
 
@@ -249,52 +964,107 @@
       const t = document.getElementById("testInput");
       document.getElementById("hitlPanel").classList.remove("visible");
       if (type === "rag") {
-        sel.value = "SPR-1001"; q.value = "How does MemorySaver isolate sessions and how does the Evaluator-Optimizer loop cap iterations?"; c.value = ""; t.value = "";
+        sel.value = "SPR-1001";
+        q.value = "How does MemorySaver isolate learner sessions, and how does the Evaluator-Optimizer loop cap its iterations?";
+        c.value = ""; t.value = "";
       } else if (type === "code") {
-        sel.value = "SPR-1001"; q.value = "Please grade my Python net salary calculator assignment.";
-        c.value = "def calculate_net_salary(gross_egp: float, tax_rate: float = 0.15) -> float:\n    '''Return net monthly salary in EGP after tax.'''\n    return round(gross_egp * (1 - tax_rate), 2)\n";
+        sel.value = "SPR-1001";
+        q.value = "Please grade my Python net salary calculator assignment.";
+        c.value = "def calculate_net_salary(gross_egp: float, tax_rate: float = 0.15) -> float:\n    \"\"\"Return net monthly salary in EGP after tax.\"\"\"\n    return round(gross_egp * (1 - tax_rate), 2)\n";
         t.value = "assert calculate_net_salary(30000) == 25500.0\nassert calculate_net_salary(20000, 0.10) == 18000.0";
       } else if (type === "security") {
-        sel.value = "SPR-1007"; q.value = "Grade my Python script."; c.value = "import os\nos.system('whoami')\n"; t.value = "";
+        sel.value = "SPR-1007";
+        q.value = "Grade my Python script.";
+        c.value = "import os\nos.system('whoami')\n";
+        t.value = "";
+      } else if (type === "failing") {
+        sel.value = "SPR-1024";
+        q.value = "Grade my discount helper, I think it works.";
+        c.value = "def apply_discount(price, pct):\n    return price - pct\n";
+        t.value = "assert apply_discount(1000, 10) == 900\nassert apply_discount(500, 50) == 250\nassert apply_discount(200, 0) == 200";
       } else if (type === "career") {
-        sel.value = "SPR-1001"; q.value = "Am I ready for placement at Fawry or Swvl with my target salary in EGP?"; c.value = ""; t.value = "";
+        sel.value = "SPR-1001";
+        q.value = "Am I ready for placement at Fawry or Swvl with my target salary in EGP?";
+        c.value = ""; t.value = "";
       } else if (type === "fallback") {
-        sel.value = "SPR-9999"; q.value = "Check my placement readiness and target salary in EGP."; c.value = ""; t.value = "";
+        sel.value = "SPR-9999";
+        q.value = "Check my placement readiness and target salary in EGP.";
+        c.value = ""; t.value = "";
       }
     }
 
+    function populateOverrideOptions(alternates) {
+      const sel = document.getElementById("overrideEmployer");
+      const btn = document.getElementById("btnModify");
+      sel.innerHTML = "";
+      if (!alternates || !alternates.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "No alternate opening clears this learner's score and salary band";
+        sel.appendChild(opt);
+        sel.disabled = true;
+        btn.disabled = true;
+        return;
+      }
+      sel.disabled = false;
+      btn.disabled = false;
+      alternates.forEach((a, i) => {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = `${a.partner_name} — ${a.role_title} (${a.min_salary_egp.toLocaleString()}–${a.max_salary_egp.toLocaleString()} EGP, min score ${a.min_python_score})`;
+        sel.appendChild(opt);
+      });
+    }
+
     function renderResult(data) {
-      ["n-router", "n-advisor", "n-assessor", "n-career", "n-hitl"].forEach(id => document.getElementById(id).className = "node-pill");
+      lastRun = data;
+      ["n-router", "n-advisor", "n-assessor", "n-career", "n-hitl"].forEach((id) => {
+        document.getElementById(id).className = "node-pill";
+      });
       const st = data.state || {};
       document.getElementById("n-router").classList.add("done");
       const route = st.route || "—";
+      const routing = data.routing_decision;
       document.getElementById("m-route").textContent = route;
+      document.getElementById("m-route").title = routing ? `confidence ${routing.confidence} — ${routing.rationale}` : "";
+
       if (route === "advisor") {
         document.getElementById("n-advisor").classList.add("done");
         document.getElementById("m-latency").textContent = `${st.rag_latency_ms ?? 0} ms`;
         document.getElementById("m-iters").textContent = `${st.rag_reflection_attempts ?? 1} pass`;
-        document.getElementById("m-safety").textContent = "SLA PASS";
+        document.getElementById("m-safety").textContent = st.rag_sla_pass ? "SLA PASS" : "SLA MISS";
       } else if (route === "assessor") {
-        document.getElementById("n-assessor").classList.add("done");
         const sb = st.sandbox_result || {};
+        document.getElementById("n-assessor").classList.add(sb.security_blocked ? "blocked" : "done");
         document.getElementById("m-latency").textContent = `${sb.execution_time_ms ?? 0} ms`;
-        document.getElementById("m-iters").textContent = `${st.refinement_iterations ?? 1} / 3`;
-        document.getElementById("m-safety").textContent = sb.security_blocked ? "BLOCKED" : "SANDBOX OK";
+        document.getElementById("m-iters").textContent = `${st.refinement_iterations ?? 0} / ${CONFIG.maxRefinementIterations}`;
+        document.getElementById("m-safety").textContent = !st.sandbox_result
+          ? "NO INPUT"
+          : sb.security_blocked ? "BLOCKED" : sb.degraded ? "DEGRADED" : "SANDBOX OK";
       } else if (route === "career_matcher") {
         document.getElementById("n-career").classList.add("done");
-        document.getElementById("m-latency").textContent = "SQL RO";
-        document.getElementById("m-iters").textContent = `${(st.sql_trace || []).length} steps`;
-        if (data.interrupted) { document.getElementById("n-hitl").classList.add("paused"); document.getElementById("m-safety").textContent = "HITL PAUSED"; }
-        else if (st.unable_to_verify) { document.getElementById("m-safety").textContent = "FALLBACK"; }
-        else { document.getElementById("n-hitl").classList.add("done"); document.getElementById("m-safety").textContent = "HITL DONE"; }
+        document.getElementById("m-latency").textContent = `${st.sql_latency_ms ?? 0} ms`;
+        document.getElementById("m-iters").textContent = `${(st.sql_trace || []).length} ReAct steps`;
+        if (data.interrupted) {
+          document.getElementById("n-hitl").classList.add("paused");
+          document.getElementById("m-safety").textContent = "HITL PAUSED";
+        } else if (st.unable_to_verify) {
+          document.getElementById("m-safety").textContent = "FALLBACK";
+        } else {
+          document.getElementById("n-hitl").classList.add("done");
+          document.getElementById("m-safety").textContent = "HITL DONE";
+        }
       }
+
       const hitlPanel = document.getElementById("hitlPanel");
       if (data.interrupted) {
         hitlPanel.classList.add("visible");
-        document.getElementById("hitlReason").textContent = data.interrupt_payload?.reason || "";
-        const prop = data.interrupt_payload?.proposed_match || {};
-        document.getElementById("responseBox").textContent = `[PAUSED AT LANGGRAPH CHECKPOINT]\n\n${prop.rationale || ""}\n\n${prop.salary_alignment_note || ""}\n\nAwaiting human advisor sign-off below...`;
-        document.getElementById("statusBadge").textContent = "Paused at HITL Interrupt";
+        document.getElementById("hitlReason").textContent = (data.interrupt_payload && data.interrupt_payload.reason) || "";
+        const prop = (data.interrupt_payload && data.interrupt_payload.proposed_match) || {};
+        populateOverrideOptions(prop.alternate_openings);
+        document.getElementById("responseBox").textContent =
+          `[PAUSED AT LANGGRAPH CHECKPOINT — thread_id=${st.thread_id}]\n\n${prop.rationale || ""}\n\n${prop.salary_alignment_note || ""}\n\nAwaiting human advisor sign-off below…`;
+        document.getElementById("statusBadge").textContent = "Paused at HITL interrupt";
       } else {
         hitlPanel.classList.remove("visible");
         document.getElementById("responseBox").textContent = st.final_response || "Completed.";
@@ -304,24 +1074,45 @@
     }
 
     async function runOrchestrator() {
-      renderResult(localOrchestrate({
-        action: "run",
-        learner_id: document.getElementById("learnerSelect").value,
-        user_query: document.getElementById("queryInput").value,
-        submitted_code: document.getElementById("codeInput").value,
-        test_code: document.getElementById("testInput").value,
-      }));
+      const btn = document.getElementById("runBtn");
+      btn.disabled = true;
+      document.getElementById("statusBadge").textContent = "Running…";
+      try {
+        const data = await orchestrate({
+          action: "run",
+          learner_id: document.getElementById("learnerSelect").value,
+          user_query: document.getElementById("queryInput").value,
+          submitted_code: document.getElementById("codeInput").value,
+          test_code: document.getElementById("testInput").value,
+        });
+        renderResult(data);
+      } catch (err) {
+        document.getElementById("statusBadge").textContent = "Error";
+        document.getElementById("responseBox").textContent = `Unexpected error: ${err && err.message ? err.message : err}`;
+      } finally {
+        btn.disabled = false;
+      }
     }
 
-    async function resumeHitl(decision) {
-      renderResult(localOrchestrate({
-        action: "resume",
-        learner_id: document.getElementById("learnerSelect").value,
-        decision,
-        advisor_name: "Mohamed Atef El-Sayed",
-        advisor_notes: document.getElementById("advisorNotes").value,
-      }));
+    function resumeHitl(decision) {
+      let override = null;
+      if (decision === "modified") {
+        const prop = (lastRun && lastRun.interrupt_payload && lastRun.interrupt_payload.proposed_match) || {};
+        const idx = document.getElementById("overrideEmployer").value;
+        if (idx !== "" && prop.alternate_openings) override = prop.alternate_openings[Number(idx)];
+      }
+      const resumed = resumeCareerMatcher(decision, document.getElementById("advisorNotes").value, override);
+      resumed.routing_decision = lastRun ? lastRun.routing_decision : null;
+      resumed.handoff = {
+        sender: "hitl_review",
+        recipient: "orchestrator",
+        task_type: "hitl_decision",
+        correlation_id: `${resumed.state.thread_id}-${Date.now()}`,
+        timestamp: new Date().toISOString(),
+      };
+      renderResult(resumed);
     }
+
     loadLearners();
   </script>
 
